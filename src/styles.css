@@ -62,6 +62,10 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -110,25 +114,28 @@
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
+  --background: oklch(0.14 0.04 265);
+  --foreground: oklch(0.97 0.01 240);
+  --card: oklch(0.22 0.06 262 / 45%);
+  --card-foreground: oklch(0.97 0.01 240);
+  --popover: oklch(0.18 0.05 264);
+  --popover-foreground: oklch(0.97 0.01 240);
+  --primary: oklch(0.62 0.22 260);
+  --primary-glow: oklch(0.82 0.15 210);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.25 0.06 262);
+  --secondary-foreground: oklch(0.97 0.01 240);
+  --muted: oklch(0.26 0.05 262);
+  --muted-foreground: oklch(0.72 0.04 245);
+  --accent: oklch(0.82 0.15 210);
+  --accent-foreground: oklch(0.14 0.04 265);
+  --destructive: oklch(0.65 0.23 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --success: oklch(0.76 0.18 155);
+  --warning: oklch(0.8 0.16 70);
+  --border: oklch(0.7 0.12 230 / 22%);
+  --input: oklch(0.3 0.06 262);
+  --ring: oklch(0.82 0.15 210);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -154,3 +161,23 @@
     color: var(--color-foreground);
   }
 }
+
+body { font-family: var(--font-sans); }
+.bg-gradient-primary { background-image: linear-gradient(120deg, var(--primary), var(--primary-glow)); }
+.text-gradient { background: linear-gradient(120deg, var(--foreground) 10%, var(--accent) 60%, var(--primary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.shadow-glow { box-shadow: 0 0 24px -6px color-mix(in oklab, var(--accent) 60%, transparent); }
+.shadow-glow-lg { box-shadow: 0 0 44px -4px color-mix(in oklab, var(--accent) 80%, transparent); }
+.hover\:shadow-glow:hover { box-shadow: 0 0 24px -6px color-mix(in oklab, var(--accent) 60%, transparent); }
+.hover\:shadow-glow-lg:hover { box-shadow: 0 0 44px -4px color-mix(in oklab, var(--accent) 80%, transparent); }
+.focus\:shadow-glow:focus { box-shadow: 0 0 24px -6px color-mix(in oklab, var(--accent) 60%, transparent); }
+.glass { background: var(--card); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 oklch(1 0 0 / 6%), 0 20px 50px -20px oklch(0 0 0 / 60%); }
+.bg-grid { background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%); }
+@keyframes float-up { 0%,100% { transform: translateY(0); opacity: .2 } 50% { transform: translateY(-30px); opacity: .9 } }
+.particle { animation: float-up ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg) } }
+.radar { animation: spin 12s linear infinite; }
+.wind-spin { animation: spin linear infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(3px) } }
+.rain-bob { animation: bob 1s ease-in-out infinite; }
+.icon-float { animation: bob 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .particle, .radar, .wind-spin, .rain-bob, .icon-float { animation: none; } }
