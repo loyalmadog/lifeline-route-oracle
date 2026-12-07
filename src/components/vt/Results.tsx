@@ -1,10 +1,10 @@
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { AlertOctagon, AlertTriangle, CloudSun, Download, Edit3, MapPin, RotateCcw, Scale, ShieldCheck } from "lucide-react";
+import { AlertOctagon, AlertTriangle, CloudSun, Car, Download, Edit3, Plane, MapPin, RotateCcw, Scale, ShieldCheck } from "lucide-react";
 import { useMission } from "./store";
 import { Bar, Gauge, Glass, GlowButton, statusColor } from "./ui";
-import { overall, stepErrors, weightStatus, windStatus, type Status } from "@/lib/mission";
+import { overall, recommendVehicle, stepErrors, weightStatus, windStatus, type Status } from "@/lib/mission";
 import { downloadReport } from "./pdf";
 
 const stateLabel: Record<Status, string> = { ok: "Conforme", warn: "À vérifier", over: "Dépassé" };
@@ -26,6 +26,8 @@ export function Results() {
   const o = overall(m), w = weightStatus(m.weight, m.maxWeight), ws = windStatus(m.windSpeed, m.windLimit, m.rain);
   const VIcon = o.status === "ok" ? ShieldCheck : o.status === "warn" ? AlertTriangle : AlertOctagon;
   const desc = { ok: "Les paramètres renseignés respectent les limites configurées.", warn: "Certains paramètres doivent être contrôlés.", over: "Au moins une limite configurée est dépassée." }[o.status];
+  const rec = recommendVehicle(m);
+  const VehIcon = rec.vehicle === "drone" ? Plane : Car;
   const card = (i: number) => ({ initial: { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.2 + i * 0.15 } });
 
   return (
@@ -40,6 +42,21 @@ export function Results() {
         <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Résultat général — mission de {m.firstName}</p>
         <h1 className="mt-2 font-display text-3xl font-bold sm:text-5xl" style={{ color: statusColor[o.status] }}>{o.verdict}</h1>
         <p className="mt-3 text-muted-foreground">{desc}</p>
+      </motion.div>
+
+      <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+        <Glass className="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-center">
+          <div className="mx-auto grid h-28 w-28 place-items-center rounded-3xl bg-gradient-primary shadow-glow">
+            <VehIcon className="h-14 w-14 text-primary-foreground" />
+          </div>
+          <div className="min-w-0 space-y-3 text-center md:text-left">
+            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Moyen de livraison recommandé</p>
+            <h2 className="font-display text-3xl font-bold sm:text-4xl text-accent">{rec.vehicle === "drone" ? "DRONE" : "VOITURE"}</h2>
+            <ul className="space-y-1 text-sm text-muted-foreground">
+              {rec.reasons.map((r) => <li key={r}>• {r}</li>)}
+            </ul>
+          </div>
+        </Glass>
       </motion.div>
 
       <div className="grid gap-6 md:grid-cols-3">
@@ -58,6 +75,7 @@ export function Results() {
         <motion.div {...card(2)}><Glass className="h-full space-y-3">
           <Head icon={MapPin} title="Mission" />
           <div className="font-display text-2xl font-bold break-words">{m.destination}</div>
+          <p className="text-sm"><span className="text-muted-foreground">Distance :</span> <strong>{m.distance} km</strong></p>
           <p className="text-sm"><span className="text-muted-foreground">Urgence :</span> <strong>{m.urgency}</strong></p>
           <p className="text-sm"><span className="text-muted-foreground">Colis :</span> {m.material}</p>
           <p className="text-sm"><span className="text-muted-foreground">Raison :</span> {m.reason}</p>

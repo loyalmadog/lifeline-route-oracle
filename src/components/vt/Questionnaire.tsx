@@ -92,6 +92,7 @@ export function Questionnaire() {
         <Field label="Quelle est la destination de la livraison ? *"><input className={inputCls} value={m.destination} maxLength={120} onChange={(e) => update({ destination: e.target.value })} placeholder="Ex. Lyon" /></Field>
         <Field label="Quel type de matériel doit être transporté ? *"><input className={inputCls} value={m.material} maxLength={120} onChange={(e) => update({ material: e.target.value })} placeholder="Ex. Défibrillateur" /></Field>
         <Field label="Quelle est la raison de cette livraison ? *"><input className={inputCls} value={m.reason} maxLength={200} onChange={(e) => update({ reason: e.target.value })} placeholder="Ex. Arrêt cardiaque signalé" /></Field>
+        <Field label="Quelle distance faut-il parcourir ? (km) *"><input type="number" min={0} step={0.1} className={inputCls} value={m.distance || ""} onChange={(e) => update({ distance: Math.max(0, Number(e.target.value)) })} placeholder="Ex. 4.5" /></Field>
         <div className="sm:col-span-2">
           <span className="text-sm font-medium text-muted-foreground">Quel est le niveau d'urgence ? *</span>
           <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -115,6 +116,9 @@ export function Questionnaire() {
       <div className="space-y-6">
         <Field label="Quel est le poids maximal autorisé pour le matériel utilisé ? (g) *">
           <input type="number" min={0} className={inputCls} value={m.maxWeight || ""} onChange={(e) => update({ maxWeight: Math.max(0, Number(e.target.value)) })} placeholder="Selon les caractéristiques constructeur" />
+        </Field>
+        <Field label="Quelle est l'autonomie du drone ? (km, distance maximale) *">
+          <input type="number" min={0} step={0.5} className={inputCls} value={m.droneRange || ""} onChange={(e) => update({ droneRange: Math.max(0, Number(e.target.value)) })} placeholder="Ex. 10" />
         </Field>
         <Field label={`Quel est le poids du colis en grammes ? * — ${m.weight} g`}>
           <input type="range" min={0} max={sliderMax} step={10} value={m.weight} onChange={(e) => update({ weight: Number(e.target.value) })} className="w-full accent-[var(--accent)]" />
@@ -187,7 +191,7 @@ export function Questionnaire() {
 
   function StepReview() {
     const rows: [string, string][] = [
-      ["Pilote", m.firstName], ["Raison", m.reason], ["Urgence", m.urgency], ["Destination", m.destination], ["Type de matériel", m.material],
+      ["Pilote", m.firstName], ["Raison", m.reason], ["Urgence", m.urgency], ["Destination", m.destination], ["Distance", `${m.distance} km`], ["Autonomie du drone", `${m.droneRange} km`], ["Type de matériel", m.material],
       ["Poids du colis", `${m.weight} g`], ["Limite de poids", `${m.maxWeight} g`], ["Vitesse du vent", `${m.windSpeed} km/h (${m.windDirection})`],
       ["Limite de vent", `${m.windLimit} km/h`], ["Conditions météo", `${m.conditions}, ${m.temperature} °C${m.rain ? ", pluie" : ""}`],
     ];

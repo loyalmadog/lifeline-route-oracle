@@ -15,6 +15,8 @@ export interface MissionData {
   conditions: string;
   rain: boolean;
   windLimit: number;
+  distance: number;
+  droneRange: number;
   weatherSource: "manuel" | "api";
   confirmed: boolean;
 }
@@ -22,7 +24,7 @@ export interface MissionData {
 export const emptyMission: MissionData = {
   firstName: "", destination: "", material: "", reason: "", urgency: "",
   weight: 0, maxWeight: 0, windSpeed: 0, windDirection: "N", temperature: 15,
-  conditions: "Dégagé", rain: false, windLimit: 0, weatherSource: "manuel", confirmed: false,
+  conditions: "Dégagé", rain: false, windLimit: 0, distance: 0, droneRange: 10, weatherSource: "manuel", confirmed: false,
 };
 
 /** Weight: <85% of the user-set limit is fine, 85–100% is close, above 100% is exceeded. */
@@ -62,10 +64,12 @@ export function stepErrors(step: number, m: MissionData): string[] {
     if (!m.material.trim()) e.push("type de matériel");
     if (!m.reason.trim()) e.push("raison de la livraison");
     if (!m.urgency) e.push("niveau d'urgence");
+    if (!(m.distance > 0)) e.push("distance à parcourir");
   }
   if (step === 1) {
     if (!(m.maxWeight > 0)) e.push("poids maximal autorisé");
     if (!(m.weight > 0)) e.push("poids du colis");
+    if (!(m.droneRange > 0)) e.push("autonomie du drone");
   }
   if (step === 2) {
     if (!(m.windLimit > 0)) e.push("limite de vent du drone");
@@ -73,4 +77,28 @@ export function stepErrors(step: number, m: MissionData): string[] {
   }
   if (step === 3 && !m.confirmed) e.push("confirmation de vérification");
   return e;
+}
+
+export type Vehicle = "drone" | "voiture";
+
+/**
+ * The site picks the vehicle by itself: drone only when every flight condition holds
+ * (distance within range, weight within limit, wind within limit, no rain, -10..40 °C);
+ * otherwise the car, with the reasons listed.
+ */
+export function recommendVehicle(m: MissionData): { vehicle: Vehicle; reasons: string[] } {
+  const blockers: string[] = [];
+  if (m.distance > m.droneRange) blockers.push(`Distance de ${m.distance} km supérieure à l'autonomie du drone (${m.droneRange} km).`);
+  if (m.maxWeight > 0 && m.weight > m.maxWeight) blockers.push(`Colis trop lourd pour le drone (${m.weight} g > ${m.maxWeight} g).`);
+  if (m.windLimit > 0 && m.windSpeed > m.windLimit) blockers.push(`Vent trop fort pour voler (${m.windSpeed} km/h > ${m.windLimit} km/h).`);
+  if (m.rain) blockers.push("Pluie signalée : le vol du drone est déconseillé.");
+  if (m.temperature < -10 || m.temperature > 40) blockers.push(`Température hors plage de vol (${m.temperature} °C).`);
+  if (blockers.length) return { vehicle: "voiture", reasons: blockers };
+  const reasons = [
+    `Distance de ${m.distance} km dans l'autonomie du drone (${m.droneRange} km).`,
+    `Poids du colis compatible (${m.weight} g / ${m.maxWeight} g).`,
+    `Vent acceptable (${m.windSpeed} km/h / ${m.windLimit} km/h), pas de pluie.`,
+  ];
+  if (m.urgency === "Critique" || m.urgency === "Élevé") reasons.push("Urgence élevée : le drone évite les embouteillages et arrive plus vite.");
+  return { vehicle: "drone", reasons };
 }

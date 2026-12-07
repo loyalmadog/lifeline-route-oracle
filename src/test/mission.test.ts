@@ -18,3 +18,18 @@ describe("règles mission", () => {
     expect(overall({ ...base, weight: 1200 }).verdict).toBe("MISSION NON VALIDÉE");
   });
 });
+
+describe("choix drone ou voiture", () => {
+  const base = { ...emptyMission, weight: 500, maxWeight: 1000, windSpeed: 10, windLimit: 30, distance: 5, droneRange: 10 };
+  it("conditions bonnes = drone", async () => {
+    const { recommendVehicle } = await import("../lib/mission");
+    expect(recommendVehicle(base).vehicle).toBe("drone");
+  });
+  it("trop loin, trop de vent, trop lourd ou pluie = voiture", async () => {
+    const { recommendVehicle } = await import("../lib/mission");
+    expect(recommendVehicle({ ...base, distance: 15 }).vehicle).toBe("voiture");
+    expect(recommendVehicle({ ...base, windSpeed: 40 }).vehicle).toBe("voiture");
+    expect(recommendVehicle({ ...base, weight: 1200 }).vehicle).toBe("voiture");
+    expect(recommendVehicle({ ...base, rain: true }).vehicle).toBe("voiture");
+  });
+});

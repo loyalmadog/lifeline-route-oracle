@@ -1,5 +1,5 @@
 import type { MissionData } from "@/lib/mission";
-import { overall, weightStatus, windStatus } from "@/lib/mission";
+import { overall, recommendVehicle, weightStatus, windStatus } from "@/lib/mission";
 
 export async function downloadReport(m: MissionData) {
   const { jsPDF } = await import("jspdf");
@@ -20,7 +20,9 @@ export async function downloadReport(m: MissionData) {
     rows.forEach(([k, v]) => { doc.text(k, 18, y); doc.text(doc.splitTextToSize(v || "—", 110), 80, y); y += 7; });
     y += 4;
   };
-  section("Mission", [["Pilote", m.firstName], ["Destination", m.destination], ["Matériel", m.material], ["Raison", m.reason], ["Urgence", m.urgency]]);
+  const rec = recommendVehicle(m);
+  section("Moyen recommandé", [["Véhicule", rec.vehicle === "drone" ? "DRONE" : "VOITURE"], ...rec.reasons.map((r, i): [string, string] => [i === 0 ? "Justification" : "", r])]);
+  section("Mission", [["Distance", `${m.distance} km`], ["Autonomie drone", `${m.droneRange} km`], ["Pilote", m.firstName], ["Destination", m.destination], ["Matériel", m.material], ["Raison", m.reason], ["Urgence", m.urgency]]);
   section("Poids", [["Poids du colis", `${m.weight} g`], ["Limite configurée", `${m.maxWeight} g`], ["Capacité utilisée", `${Math.round(w.pct)} %`], ["État", { ok: "Acceptable", warn: "Proche de la limite", over: "Limite dépassée" }[w.status]]]);
   section("Météo", [["Vent", `${m.windSpeed} km/h, direction ${m.windDirection}`], ["Limite de vent", `${m.windLimit} km/h`], ["Température", `${m.temperature} °C`], ["Conditions", `${m.conditions}${m.rain ? " — pluie" : ""}`], ["Évaluation", ws.level], ["Source", m.weatherSource === "api" ? "Open-Meteo" : "Saisie manuelle"]]);
   doc.setFontSize(8); doc.setTextColor(110, 110, 120);
