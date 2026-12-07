@@ -58,7 +58,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
       <main className="mx-auto max-w-6xl px-4 py-10">{children}</main>
       <footer className="border-t border-border/60 py-6 text-center text-xs text-muted-foreground">
-        VITAL TECH · Groupe 1 — La technologie au service de l'urgence vitale.
+        VITAL TECH · La technologie au service de l'urgence vitale.
       </footer>
     </div>
   );
