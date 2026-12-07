@@ -231,7 +231,6 @@ Présenter brièvement notre groupe :
 
 GROUPE 1
 
-Abdessamad — Yannis — François
 
 Notre mission consiste à développer un questionnaire intelligent permettant de vérifier les informations d'une livraison, le poids du chargement et les conditions météorologiques avant une mission.
 
